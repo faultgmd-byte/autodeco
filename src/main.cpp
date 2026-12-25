@@ -25,38 +25,61 @@ static const Style STYLES[30] = {
 
 struct Seg { float x1, y1, x2, y2, w; bool acc; };
 
-static std::vector<Seg> motif(char code) {
-    switch (code) {
-        case 's': return {{-8,16,-10,25,3,true},{0,16,0,27,3,false},{8,16,10,25,3,true}};
-        case 'o': return {{-7,21,-5,21,2,false},{6,24,8,24,2,true}};
-        case 'g': return {{-7,16,-10,23,2,true},{0,16,0,25,2,false},{7,16,10,23,2,true}};
-        case 'c': return {{-9,18,9,18,4,true},{-6,22,6,22,3,false},{0,23,0,28,3,false}};
-        case 'n': return {{-15,17,-7,25,4,false},{-7,25,0,17,4,false},{0,17,8,23,4,false},{8,23,15,17,4,false}};
-        case 't': return {{0,16,0,27,2,false},{-4,23,4,23,2,false}};
-        case 'h': return {{-10,20,-2,20,2,true},{4,20,12,20,2,true}};
-        case 'r': return {{-6,-16,-6,-27,3,true},{7,-16,7,-23,3,false}};
-        default: return {};
-    }
+struct Art {
+    std::vector<Seg> top, mid, bot;
+};
+static void L(std::vector<Seg>& v, float x1, float y1, float x2, float y2, float w, bool a = false) { v.push_back({x1,y1,x2,y2,w,a}); }
+static void D(std::vector<Seg>& v, float x, float y, float s, bool a = false) { L(v, x-s/2, y, x+s/2, y, s, a); }
+static void R(std::vector<Seg>& v, float x, float y, float s, bool a = false) { float k = s*.354f; L(v, x-k, y-k, x+k, y+k, s, a); }
+static void ring(std::vector<Seg>& v, float x, float y, float r, bool a = false) {
+    L(v,x-r,y,x,y+r,2,a); L(v,x,y+r,x+r,y,2,a); L(v,x+r,y,x,y-r,2,a); L(v,x,y-r,x-r,y,2,a);
+}
+static void star(std::vector<Seg>& v, float r, float w) {
+    L(v,-r,0,r,0,w); L(v,0,-r,0,r,w); L(v,-r*.7f,-r*.7f,r*.7f,r*.7f,w); L(v,-r*.7f,r*.7f,r*.7f,-r*.7f,w);
+}
+static void gear(std::vector<Seg>& v, float x, float y, float r) {
+    L(v,x-r,y,x+r,y,3,true); L(v,x,y-r,x,y+r,3,true); L(v,x-r*.7f,y-r*.7f,x+r*.7f,y+r*.7f,3,true); L(v,x-r*.7f,y+r*.7f,x+r*.7f,y-r*.7f,3,true);
+    R(v,x,y,r,true); D(v,x,y,2);
+}
+static void caps(std::vector<Seg>& v) {
+    L(v,-15,18,15,18,6); R(v,-9,21,8); R(v,3,22,9); R(v,12,20,6);
 }
 
-static std::vector<Seg> middle(char code) {
-    switch (code) {
-        case 'd': return {{-7,0,0,7,3,false},{0,7,7,0,3,false},{7,0,0,-7,3,false},{0,-7,-7,0,3,false}};
-        case 'q': return {{-8,0,0,8,2,true},{0,8,8,0,2,true},{8,0,0,-8,2,true},{0,-8,-8,0,2,true},{-2,0,2,0,4,false}};
-        case '*': return {{-9,0,9,0,2,false},{0,-9,0,9,2,false},{-6,-6,6,6,2,false},{-6,6,6,-6,2,false}};
-        case 'v': return {{-7,9,2,0,3,true},{2,0,-3,-9,3,false},{2,0,9,7,3,true}};
-        case 'h': return {{-12,0,6,0,2,true},{8,-5,11,-5,3,false}};
-        case 'z': return {{-15,6,-6,6,2,true},{-6,6,3,-4,2,false},{3,-4,15,-4,2,true}};
-        case 'b': return {{-15,0,15,0,1,true},{-6,0,-6,13,5,true},{7,-13,7,0,5,true}};
-        case '/': return {{-13,-11,-3,11,4,false},{0,-11,10,11,4,true}};
-        case 'w': return {{-15,2,-7,7,2,false},{-7,7,0,2,2,false},{0,2,8,7,2,false},{8,7,15,2,2,false},{-15,-6,0,-6,2,true}};
-        case 'e': return {{-8,0,8,0,4,true},{0,-8,0,8,4,true},{-6,-6,6,6,4,true},{-6,6,6,-6,4,true},{-3,0,3,0,6,false}};
-        case 'a': return {{-9,-10,0,10,3,false},{0,10,9,-10,3,false},{-5,-8,5,-8,6,true}};
-        case '|': return {{-10,-9,-10,6,2,true},{-4,-5,-4,10,2,false},{3,-10,3,2,2,true},{9,-4,9,8,2,false}};
-        case 't': return {{0,-10,0,10,3,true},{-6,3,6,3,3,true}};
-        case 'x': return {{-7,-7,7,7,3,false},{-7,7,7,-7,3,true}};
-        default: return {};
+static Art art(int i) {
+    Art r; auto& t = r.top; auto& m = r.mid; auto& b = r.bot;
+    switch (i) {
+    case 0: L(t,-9,16,-11,23,3,true); L(t,0,16,0,25,4); L(t,9,16,11,23,3,true); R(m,-6,3,6); R(m,0,0,3); R(m,6,-3,6); D(m,8,7,2); D(m,-8,-7,2); R(b,-6,-19,4,true); R(b,6,-19,3,true); break;
+    case 1: D(t,-6,23,2); D(t,6,25,1.5f,true); star(m,9,1.5f); D(m,10,-9,2); D(m,-10,9,2,true); break;
+    case 2: L(t,-9,15,-4,21,2,true); L(t,6,15,11,21,2); L(m,-10,7,0,-5,3,true); L(m,0,-5,6,6,3); L(m,6,6,11,-2,3,true); L(b,-7,-15,-7,-24,4,true); L(b,6,-15,6,-28,4); break;
+    case 3: L(t,-13,17,13,17,2,true); star(m,9,2); L(b,-7,-15,-7,-22,3); L(b,7,-15,7,-27,3,true); break;
+    case 4: L(t,-9,15,-12,25,2,true); L(t,-2,15,0,27,2); L(t,7,15,11,24,2,true); L(m,-15,2,15,2,2,true); R(m,-5,5,5,true); R(m,6,-5,5); L(b,0,-15,0,-24,2,true); R(b,0,-26,4); break;
+    case 5: L(t,-10,18,10,18,5,true); L(t,-7,22,7,22,4); L(t,-3,26,3,26,4); L(m,-8,7,8,7,3,true); L(m,-8,-7,8,-7,3,true); L(m,-8,-7,-8,7,3,true); L(m,8,-7,8,7,3,true); L(m,-3,0,3,0,5); break;
+    case 6: D(t,-8,19,4,true); L(m,-15,1,-7,1,2,true); L(m,-7,1,3,8,2,true); L(m,3,8,15,1,2,true); D(m,-7,1,4); D(m,3,8,4); L(m,4,-12,4,-5,2,true); D(m,4,-4,4); break;
+    case 7: L(t,-12,21,-3,21,2,true); L(t,3,21,12,21,2,true); L(m,-15,0,15,0,1,true); L(m,-7,0,-7,12,6,true); L(m,6,-12,6,0,6,true); L(m,13,0,13,12,1,true); L(m,-13,-12,-13,0,1,true); break;
+    case 8: L(t,-15,16,15,16,7); L(m,-13,-13,0,13,7,true); L(m,1,-13,14,13,6); break;
+    case 9: R(t,-7,22,4); D(t,7,24,2,true); for (float y : {5.f,-6.f}) { L(m,-15,y,-7,y+4,2); L(m,-7,y+4,0,y,2,true); L(m,0,y,8,y+4,2); L(m,8,y+4,15,y,2,true); } break;
+    case 10: L(t,-15,18,15,18,3); L(m,-14,-15,0,15,4); L(m,0,-15,14,15,4,true); L(m,-15,6,15,6,1,true); L(m,-15,-6,15,-6,1,true); R(m,6,-1,4); break;
+    case 11: R(t,-7,22,4); D(t,7,25,2,true); star(m,7,4); break;
+    case 12: L(t,-15,16,0,22,3,true); L(t,0,22,15,16,3,true); L(m,-15,7,15,7,1,true); L(m,-15,-7,15,-7,1,true); ring(m,0,0,5,true); D(m,0,0,3); break;
+    case 13: L(t,-8,15,-8,21,3,true); L(t,0,15,0,26,4); L(t,8,15,8,19,3,true); D(t,-8,25,2); R(m,-7,3,6); D(m,0,0,3); R(m,7,-4,5,true); L(b,-6,-15,-6,-24,3,true); L(b,6,-15,6,-28,3); break;
+    case 14: L(t,-14,18,14,18,4,true); gear(m,0,0,8); D(m,-12,10,2); D(m,12,-10,2); break;
+    case 15: R(t,0,24,4,true); ring(m,0,0,10); ring(m,0,0,5,true); D(m,0,0,2); break;
+    case 16: L(m,-12,-13,-3,13,3); L(m,-5,-13,4,13,3,true); L(m,4,-13,13,13,3); break;
+    case 17: caps(t); L(m,-11,-13,-4,13,5); L(m,4,-13,11,13,3,true); R(b,-6,-19,4); R(b,6,-19,4); break;
+    case 18: L(t,-12,15,-5,25,2,true); L(t,2,15,9,25,2,true); L(m,-13,-13,-1,13,3,true); L(m,1,-13,13,13,3); L(b,-7,-15,-7,-22,2,true); L(b,7,-15,7,-27,3,true); break;
+    case 19: L(t,-15,17,15,17,3,true); for (float x : {-11.f,-4.f,3.f,10.f}) L(t,x,18,x+2,24,1.5f); R(m,-6,3,4); D(m,3,-3,2); L(b,-6,-15,-10,-24,2,true); L(b,6,-15,10,-24,2,true); break;
+    case 20: L(t,0,16,0,27,2); L(t,-5,23,5,23,2); L(m,-6,-14,6,-14,1); L(m,0,-9,0,4,11,true); L(m,-8,-14,-8,4,2); L(m,8,-14,8,4,2); L(m,-8,4,0,12,2); L(m,8,4,0,12,2); L(m,0,-14,0,8,1); break;
+    case 21: for (int k = 0; k < 7; k++) { float x = -12.f + k*4; float h = (k*5)%7; L(m,x,-4-h,x,3+h,2,true); D(m,x,-5-h,2); } break;
+    case 22: L(t,-15,16,15,16,3); L(m,-12,-10,0,10,3); L(m,0,10,12,-10,3); R(m,0,0,7); L(m,-13,-10,13,-10,6,true); break;
+    case 23: L(t,-10,15,-12,21,2,true); L(t,8,15,10,21,2,true); L(m,0,-10,0,10,4,true); L(m,-6,4,6,4,4,true); L(m,-12,-12,-5,-6,2); break;
+    case 24: caps(t); L(m,-15,-6,15,-6,6,true); L(m,-15,-11,15,-11,1); break;
+    case 25: L(t,-15,17,15,17,4,true); gear(m,-6,2,5); gear(m,7,-3,4); L(b,0,-15,0,-23,3,true); R(b,0,-25,5); break;
+    case 26: L(m,-12,-1,-4,7,3,true); L(m,-12,7,-4,-1,3,true); L(m,3,-7,11,1,3); L(m,3,1,11,-7,3); break;
+    case 27: L(t,-15,17,15,17,3,true); L(m,-13,-13,13,13,3); L(m,-13,13,13,-13,3); L(m,-15,8,0,-6,1,true); break;
+    case 28: D(t,0,23,3); L(m,4,12,-4,1,4,true); L(m,-4,1,4,1,3,true); L(m,4,1,-4,-12,4,true); break;
+    case 29: L(t,-11,18,11,18,4,true); L(t,-9,18,-9,25,3,true); L(t,9,18,9,25,3,true); L(t,0,18,0,28,4); D(t,0,29,3); L(m,-8,-13,-8,7,3,true); L(m,8,-13,8,7,3,true); L(m,-9,7,9,7,3,true); R(m,0,-3,7); break;
     }
+    return r;
 }
 
 class StylePicker : public geode::Popup {
@@ -117,7 +140,7 @@ class $modify(DecoEditorUI, EditorUI) {
         action->m_fromColor = color;
     }
 
-    void draw(Seg const& s, CCPoint origin, int channel) {
+    void draw(Seg const& s, CCPoint origin, int channel, int order = 2) {
         float dx = s.x2 - s.x1, dy = s.y2 - s.y1;
         CCPoint pos = { origin.x + (s.x1 + s.x2) / 2, origin.y + (s.y1 + s.y2) / 2 };
         int id = Mod::get()->getSettingValue<int64_t>("pixel-id");
@@ -127,21 +150,46 @@ class $modify(DecoEditorUI, EditorUI) {
         object->updateCustomScaleY(s.w / 30.f);
         object->setRotation(-std::atan2(dy, dx) * 180.f / 3.14159265f);
         object->m_isNoTouch = true;
+        object->m_zLayer = ZLayer::T1;
+        object->m_zOrder = order;
         if (object->m_baseColor) object->m_baseColor->m_colorID = channel;
     }
 
     void applyStyle(int index, std::vector<CCPoint> const& positions) {
         auto const& style = STYLES[index];
-        int mainCh = 100 + index * 2, accCh = mainCh + 1;
+        int mainCh = 100 + index * 3, accCh = mainCh + 1, fillCh = mainCh + 2;
         this->setChannel(mainCh, style.main);
         this->setChannel(accCh, style.accent);
+        this->setChannel(fillCh, (style.accent >> 2) & 0x3F3F3F);
 
-        std::vector<Seg> segs = { {-15,14,15,14,2,false}, {-15,-14,15,-14,2,false} };
-        for (auto part : { motif(style.top), middle(style.mid), motif(style.bot) }) {
-            segs.insert(segs.end(), part.begin(), part.end());
-        }
+        auto has = [&](CCPoint p, float dx, float dy) {
+            for (auto q : positions) {
+                if (std::abs(q.x - p.x - dx) < 1.f && std::abs(q.y - p.y - dy) < 1.f) return true;
+            }
+            return false;
+        };
+        auto drawAll = [&](std::vector<Seg> const& segs, CCPoint p) {
+            for (auto const& seg : segs) this->draw(seg, p, seg.acc ? accCh : mainCh);
+        };
+
+        Art const look = art(index);
+
+        // Fill first, so it sits under the details
+        for (auto p : positions) this->draw({-15,0,15,0,30,false}, p, fillCh, 1);
+
         for (auto p : positions) {
-            for (auto const& s : segs) this->draw(s, p, s.acc ? accCh : mainCh);
+            drawAll(look.mid, p);
+            // Borders only on the outside of the group
+            if (!has(p, 0, 30)) {
+                drawAll({{-15,15,15,15,3,true},{-15,12,15,12,1,false}}, p);
+                drawAll(look.top, p);
+            }
+            if (!has(p, 0, -30)) {
+                drawAll({{-15,-15,15,-15,3,true},{-15,-12,15,-12,1,false}}, p);
+                drawAll(look.bot, p);
+            }
+            if (!has(p, -30, 0)) drawAll({{-15,-15,-15,15,3,true},{-12,-15,-12,15,1,false}}, p);
+            if (!has(p, 30, 0)) drawAll({{15,-15,15,15,3,true},{12,-15,12,15,1,false}}, p);
         }
         this->updateButtons();
     }
