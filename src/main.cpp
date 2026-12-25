@@ -213,7 +213,15 @@ class $modify(DecoEditorUI, EditorUI) {
             return;
         }
         std::vector<CCPoint> positions;
-        for (auto object : CCArrayExt<GameObject*>(selected)) positions.push_back(object->getPosition());
-        StylePicker::create([this, positions](int i) { this->applyStyle(i, positions); })->show();
+        std::vector<Ref<GameObject>> blocks;
+        for (auto object : CCArrayExt<GameObject*>(selected)) {
+            positions.push_back(object->getPosition());
+            blocks.push_back(object);
+        }
+        StylePicker::create([this, positions, blocks](int i) {
+            this->applyStyle(i, positions);
+            // Invisible while playing, but still solid
+            for (auto const& block : blocks) block->m_isHide = true;
+        })->show();
     }
 };
