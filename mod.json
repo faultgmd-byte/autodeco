@@ -1,0 +1,22 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091"
+  },
+  "id": "fault.gmd-autodeco",
+  "name": "FaultGMD Auto Deco",
+  "version": "v2.0.0",
+  "developer": "FaultGMD",
+  "description": "Adds decoration around the selected objects in the editor.",
+  "settings": {
+    "pixel-id": {
+      "type": "int",
+      "name": "Solid square object ID",
+      "default": 211,
+      "min": 1
+    }
+  }
+}
