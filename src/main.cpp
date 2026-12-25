@@ -23,6 +23,9 @@ static const Style STYLES[30] = {
  {"Thunder",0xFFF8A0,0xFFD020,'o','v','-'},  {"Royal",0xFFE8A0,0xE0A820,'c','q','-'},
 };
 
+static const int BG[30] = {0x301858,0x101C48,0x3C1406,0x2070A8,0x1C3C10,0x402C08,0x0C3018,0x303848,0xA03C70,0x104880,0x2C2410,0x783850,0x543014,0x1C340C,0x442810,0x181044,0x300C48,0x3888C0,0x400C10,0x243010,0x2C1C24,0x08200C,0x601C40,0x243020,0x40A0E0,0x442C10,0x240C50,0x989CA4,0x1C2040,0x381858};
+static const int GROUND[30] = {0x1C0E36,0x0A1030,0x240C04,0x123860,0x102408,0x241804,0x081C10,0x1C222C,0x602448,0x0A2C50,0x1A1608,0x442030,0x2C1A0A,0x101E08,0x281808,0x0C0828,0x1C0830,0x205080,0x28080A,0x141C0A,0x1A1016,0x041408,0x341028,0x141C12,0x2068A8,0x281A08,0x140830,0x60646E,0x101228,0x200E34};
+
 struct Seg { float x1, y1, x2, y2, w; bool acc; };
 
 struct Art {
@@ -160,7 +163,16 @@ class $modify(DecoEditorUI, EditorUI) {
         int mainCh = 100 + index * 3, accCh = mainCh + 1, fillCh = mainCh + 2;
         this->setChannel(mainCh, style.main);
         this->setChannel(accCh, style.accent);
-        this->setChannel(fillCh, (style.accent >> 2) & 0x3F3F3F);
+        int fill = (style.accent >> 2) & 0x3F3F3F;
+        if (index == 17) fill = 0x205080;
+        if (index == 24) fill = 0x1C6CA8;
+        this->setChannel(fillCh, fill);
+
+        // Match the level colors to the style
+        this->setChannel(1000, BG[index]);      // background
+        this->setChannel(1001, GROUND[index]);  // ground
+        this->setChannel(1009, GROUND[index]);  // ground 2
+        this->setChannel(1002, style.main);     // ground line
 
         auto has = [&](CCPoint p, float dx, float dy) {
             for (auto q : positions) {
