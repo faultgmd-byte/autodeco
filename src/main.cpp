@@ -137,11 +137,17 @@ class $modify(DecoEditorUI, EditorUI) {
     }
 
     void setChannel(int channel, int rgb) {
-        auto action = m_editorLayer->m_effectManager->getColorAction(channel);
-        if (!action) return;
         ccColor3B color = { GLubyte(rgb >> 16), GLubyte(rgb >> 8), GLubyte(rgb) };
-        action->m_color = color;
-        action->m_fromColor = color;
+        // The level settings copy is the one that gets saved with the level
+        GJEffectManager* managers[] = { m_editorLayer->m_levelSettings->m_effectManager, m_editorLayer->m_effectManager };
+        for (auto manager : managers) {
+            if (!manager) continue;
+            auto action = manager->getColorAction(channel);
+            if (!action) continue;
+            action->m_color = color;
+            action->m_fromColor = color;
+            action->m_toColor = color;
+        }
     }
 
     void draw(Seg const& s, CCPoint origin, int channel, int order = 2) {
