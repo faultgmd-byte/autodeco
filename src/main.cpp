@@ -86,6 +86,22 @@ static Art art(int i) {
     return r;
 }
 
+static bool isOneOf(int id, std::initializer_list<int> ids) {
+    for (int x : ids) if (x == id) return true;
+    return false;
+}
+
+// 0 block, 1 spike, 2 slope, 3 portal, 4 orb, 5 pad
+static int kindOf(GameObject* o) {
+    int id = o->m_objectID;
+    if (isOneOf(id, {10,11,12,13,45,46,47,99,101,111,200,201,202,203,286,287,660,745,747,749,1331,1334,1933})) return 3;
+    if (isOneOf(id, {36,84,141,1022,1330,1333,1594,1704,1751,3004,3027})) return 4;
+    if (isOneOf(id, {35,67,140,1332,3005})) return 5;
+    if (o->m_objectType == GameObjectType::Slope) return 2;
+    if (o->m_objectType == GameObjectType::Hazard) return 1;
+    return 0;
+}
+
 class StylePicker : public geode::Popup {
 protected:
     Function<void(int)> m_pick;
@@ -165,7 +181,30 @@ class $modify(DecoEditorUI, EditorUI) {
         if (object->m_baseColor) object->m_baseColor->m_colorID = channel;
     }
 
-    void applyStyle(int index, std::vector<CCPoint> const& positions) {
+    void decorate(GameObject* o, int mainCh, int accCh) {
+        int kind = kindOf(o);
+        float w = o->getContentSize().width / 2, h = o->getContentSize().height / 2;
+        std::vector<Seg> segs;
+        if (kind == 1) segs = {{-15,-15,0,15,3,false},{0,15,15,-15,3,false},{-15,-15,15,-15,3,false},{-6,-11,0,2,2,true},{0,2,6,-11,2,true}};
+        if (kind == 2) segs = {{-w,-h,w,h,3,false},{-w,-h,w,-h,2,false},{w,-h,w,h,2,false},{-w*.3f,-h*.7f,w*.7f,h*.3f,2,true}};
+        if (kind == 3) segs = {{-20,-42,-26,0,4,false},{-26,0,-20,42,4,false},{20,-42,26,0,4,false},{26,0,20,42,4,false},{-12,48,12,48,3,true},{-12,-48,12,-48,3,true}};
+        if (kind == 4) segs = {{-24,0,0,24,2,false},{0,24,24,0,2,false},{24,0,0,-24,2,false},{0,-24,-24,0,2,false},{-22,20,-18,20,4,true},{18,20,22,20,4,true},{-22,-20,-18,-20,4,true},{18,-20,22,-20,4,true}};
+        if (kind == 5) segs = {{-16,-5,16,-5,3,false},{-10,5,-10,14,2,true},{0,7,0,19,2,true},{10,5,10,14,2,true}};
+
+        // Follow the object's flip, size and rotation
+        float sx = std::abs(o->getScaleX()) * (o->isFlipX() ? -1.f : 1.f);
+        float sy = std::abs(o->getScaleY()) * (o->isFlipY() ? -1.f : 1.f);
+        float a = -o->getRotation() * 3.14159265f / 180.f;
+        float c = std::cos(a), n = std::sin(a);
+        auto origin = o->getPosition();
+        for (auto seg : segs) {
+            float x1 = seg.x1 * sx, y1 = seg.y1 * sy, x2 = seg.x2 * sx, y2 = seg.y2 * sy;
+            Seg turned = { x1*c - y1*n, x1*n + y1*c, x2*c - y2*n, x2*n + y2*c, seg.w, seg.acc };
+            this->draw(turned, origin, seg.acc ? accCh : mainCh, 3);
+        }
+    }
+
+    void applyStyle(int index, std::vector<CCPoint> const& positions, std::vector<Ref<GameObject>> const& others) {
         auto const& style = STYLES[index];
         int mainCh = 100 + index * 3, accCh = mainCh + 1, fillCh = mainCh + 2;
         this->setChannel(mainCh, style.main);
@@ -208,6 +247,7 @@ class $modify(DecoEditorUI, EditorUI) {
             if (!has(p, -30, 0)) drawAll({{-15,-15,-15,15,3,true},{-12,-15,-12,15,1,false}}, p);
             if (!has(p, 30, 0)) drawAll({{15,-15,15,15,3,true},{12,-15,12,15,1,false}}, p);
         }
+        for (auto const& o : others) this->decorate(o, mainCh, accCh);
         this->updateButtons();
     }
 
@@ -218,15 +258,21 @@ class $modify(DecoEditorUI, EditorUI) {
             return;
         }
         std::vector<CCPoint> positions;
-        std::vector<Ref<GameObject>> blocks;
+        std::vector<Ref<GameObject>> blocks, others;
         for (auto object : CCArrayExt<GameObject*>(selected)) {
-            positions.push_back(object->getPosition());
-            blocks.push_back(object);
+            int kind = kindOf(object);
+            if (kind == 0) {
+                positions.push_back(object->getPosition());
+                blocks.push_back(object);
+            } else {
+                others.push_back(object);
+            }
         }
-        StylePicker::create([this, positions, blocks](int i) {
-            this->applyStyle(i, positions);
-            // Invisible while playing, but still solid
+        StylePicker::create([this, positions, blocks, others](int i) {
+            this->applyStyle(i, positions, others);
+            // Hide only solid shapes; spikes, portals, orbs and pads stay visible
             for (auto const& block : blocks) block->m_isHide = true;
+            for (auto const& o : others) if (kindOf(o) == 2) o->m_isHide = true;
         })->show();
     }
 };
