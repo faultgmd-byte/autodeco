@@ -8,7 +8,7 @@
   },
   "id": "fault.gmd-autodeco",
   "name": "FaultGMD Auto Deco",
-  "version": "v1.3.0",
+  "version": "v2.1.0",
   "developer": "FaultGMD",
   "description": "Adds decoration around the selected objects in the editor.",
   "settings": {
