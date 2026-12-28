@@ -102,22 +102,63 @@ static int kindOf(GameObject* o) {
     return 0;
 }
 
+static ccColor4F colorOf(int rgb) {
+    return ccc4FFromccc3B({ GLubyte(rgb >> 16), GLubyte(rgb >> 8), GLubyte(rgb) });
+}
+
+static void box(CCDrawNode* draw, float x1, float y1, float x2, float y2, int rgb) {
+    CCPoint points[4] = { {x1,y1}, {x2,y1}, {x2,y2}, {x1,y2} };
+    draw->drawPolygon(points, 4, colorOf(rgb), 0.f, colorOf(rgb));
+}
+
+// A small picture of one style, built from the same shapes as the real deco
+static CCNode* makeCard(int i) {
+    auto const& style = STYLES[i];
+    auto node = CCNode::create();
+    node->setContentSize({ 86.f, 40.f });
+    auto draw = CCDrawNode::create();
+    draw->setBlendFunc({ GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA });
+    node->addChild(draw);
+
+    box(draw, 0, 0, 86, 40, style.accent);
+    box(draw, 1, 1, 85, 39, GROUND[i]);
+    box(draw, 1, 11, 85, 39, BG[i]);
+
+    float const k = .55f, y = 17.f, left = 10.f, right = left + 4 * 30 * k;
+    box(draw, left, y - 15 * k, right, y + 15 * k, FILL[i]);
+    Art const look = art(i);
+    for (int b = 0; b < 4; b++) {
+        float x = left + (b + .5f) * 30 * k;
+        for (auto const* group : { &look.top, &look.mid, &look.bot }) {
+            for (auto const& g : *group) {
+                draw->drawSegment({ x + g.x1 * k, y + g.y1 * k }, { x + g.x2 * k, y + g.y2 * k },
+                    g.w * k / 2, colorOf(g.acc ? style.accent : style.main));
+            }
+        }
+    }
+    for (float edge : { y - 15 * k, y + 15 * k }) draw->drawSegment({ left, edge }, { right, edge }, .7f, colorOf(style.main));
+    for (float edge : { left, right }) draw->drawSegment({ edge, y - 15 * k }, { edge, y + 15 * k }, .7f, colorOf(style.main));
+
+    auto label = CCLabelBMFont::create(fmt::format("{} {}", i + 1, style.name).c_str(), "goldFont.fnt");
+    label->setScale(.3f);
+    label->setAnchorPoint({ 0.f, .5f });
+    label->setPosition({ 3.f, 34.f });
+    node->addChild(label);
+    return node;
+}
+
 class StylePicker : public geode::Popup {
 protected:
     Function<void(int)> m_pick;
 
     bool init(Function<void(int)> pick) {
-        if (!Popup::init(440.f, 280.f)) return false;
+        if (!Popup::init(460.f, 300.f)) return false;
         m_pick = std::move(pick);
         this->setTitle("Choose a style");
         for (int i = 0; i < 30; i++) {
-            auto sprite = ButtonSprite::create(STYLES[i].name);
-            int c = STYLES[i].main;
-            sprite->setColor({ GLubyte(c >> 16), GLubyte(c >> 8), GLubyte(c) });
-            sprite->setScale(std::min(.55f, 76.f / sprite->getContentWidth()));
-            auto button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(StylePicker::onPick));
+            auto button = CCMenuItemSpriteExtra::create(makeCard(i), this, menu_selector(StylePicker::onPick));
             button->setTag(i);
-            button->setPosition({ 52.f + (i % 5) * 84.f, 225.f - (i / 5) * 38.f });
+            button->setPosition({ 52.f + (i % 5) * 89.f, 248.f - (i / 5) * 43.f });
             m_buttonMenu->addChild(button);
         }
         return true;
@@ -146,7 +187,7 @@ class $modify(DecoEditorUI, EditorUI) {
         auto menu = CCMenu::create();
         menu->addChild(button);
         auto size = CCDirector::get()->getWinSize();
-        menu->setPosition({ size.width * .19f, size.height * .67f });
+        menu->setPosition({ size.width * .19f, size.height * .79f });
         menu->setID("auto-deco-menu"_spr);
         this->addChild(menu, 100);
         return true;
