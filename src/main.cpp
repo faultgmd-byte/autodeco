@@ -146,7 +146,7 @@ class $modify(DecoEditorUI, EditorUI) {
         auto menu = CCMenu::create();
         menu->addChild(button);
         auto size = CCDirector::get()->getWinSize();
-        menu->setPosition({ size.width - 40.f, size.height / 2 + 40.f });
+        menu->setPosition({ size.width * .19f, size.height * .67f });
         menu->setID("auto-deco-menu"_spr);
         this->addChild(menu, 100);
         return true;
