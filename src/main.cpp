@@ -5,7 +5,7 @@
 using namespace geode::prelude;
 
 struct Style { const char* name; int main; int accent; char top; char mid; char bot; };
-static const Style STYLES[30] = {
+static const Style STYLES[40] = {
  {"Amethyst",0xF6E3FE,0xB37FF2,'s','d','o'}, {"Cosmic",0xE8F4FE,0x8EABD9,'o','*','-'},
  {"Lava",0xFDE4A8,0xF9D15D,'s','v','r'},     {"Ice",0xE9FEFE,0xAEDFF6,'-','*','r'},
  {"Jungle",0xCBFA8F,0x4CA636,'g','h','r'},   {"Temple",0xFDEC93,0xD49820,'c','q','-'},
@@ -21,11 +21,16 @@ static const Style STYLES[30] = {
  {"Cloudy",0xF6FEFD,0x97D8FD,'n','h','-'},   {"Honey",0xFDE9A5,0xE8B74F,'-','e','r'},
  {"Retro",0xF060D0,0xF0A830,'-','x','-'},    {"Marble",0xFCFBF1,0xE2D8BC,'-','x','-'},
  {"Thunder",0xF8F8E8,0xE7DA78,'o','v','-'},  {"Royal",0xFAECB3,0xE5C16F,'c','q','-'},
+ {"Tidal Wave",0xBFF8FF,0x1FC8E8,'-','-','-'},{"Eon",0xF1E4FF,0x9D5CFF,'-','-','-'},
+ {"Acu",0xE4FFF4,0x2FE0A0,'-','-','-'},       {"Glow",0xFFFFFF,0x3DF5FF,'-','-','-'},
+ {"Acheron",0xFFB0A8,0xE01020,'-','-','-'},   {"Christmas",0xFFFFFF,0xE5333B,'-','-','-'},
+ {"Nullscapes",0xF4F4F4,0x8C8C8C,'-','-','-'},{"Sakura V2",0xFFE3F0,0xFF6FAE,'-','-','-'},
+ {"Retray",0xFFF0C8,0xFF8A2A,'-','-','-'},    {"Minecraft",0x7FD34E,0x9B6A40,'-','-','-'},
 };
 
-static const int BG[30] = {0x301653,0x0F1C48,0x3E1406,0x2271AC,0x193E12,0x422E0D,0x0A301B,0x2E394B,0x9E4074,0x0F487F,0x2C2618,0x763A54,0x573416,0x18340E,0x422610,0x181240,0x2B0C45,0x3D88BF,0x3B0A10,0x243312,0x2A1A25,0x09220D,0x602043,0x253020,0x3FA6E1,0x4E3315,0x22154D,0x92959E,0x21223E,0x3A1C58};
-static const int FILL[30] = {0x180828,0x081828,0x180808,0x184878,0x082808,0x281808,0x081808,0x182838,0x6A2850,0x082848,0x080808,0x482838,0x382808,0x082808,0x281808,0x080828,0x080818,0x185888,0x180808,0x181808,0x180818,0x081808,0x381828,0x181818,0x1868A8,0x281808,0x080828,0x889898,0x081818,0x180838};
-static const int GROUND[30] = {0x120821,0x050A1E,0x160805,0x0F3661,0x0A1B08,0x1A1207,0x04130C,0x161E29,0x5C1F48,0x051E3D,0x11100B,0x3D1C2F,0x261609,0x0A1906,0x1D1008,0x08061B,0x10041C,0x204C79,0x170406,0x0D1808,0x100B12,0x030E06,0x260D2A,0x10150E,0x1D68A9,0x221608,0x0E0824,0x5C606C,0x0C0E1B,0x180A2B};
+static const int BG[40] = {0x301653,0x0F1C48,0x3E1406,0x2271AC,0x193E12,0x422E0D,0x0A301B,0x2E394B,0x9E4074,0x0F487F,0x2C2618,0x763A54,0x573416,0x18340E,0x422610,0x181240,0x2B0C45,0x3D88BF,0x3B0A10,0x243312,0x2A1A25,0x09220D,0x602043,0x253020,0x3FA6E1,0x4E3315,0x22154D,0x92959E,0x21223E,0x3A1C58,0x06324F,0x1E0B47,0x06352B,0x0A2A4A,0x2A0205,0x0F3D2A,0x1C1C1C,0x6B2150,0x3A1606,0x5C94E0};
+static const int FILL[40] = {0x180828,0x081828,0x180808,0x184878,0x082808,0x281808,0x081808,0x182838,0x6A2850,0x082848,0x080808,0x482838,0x382808,0x082808,0x281808,0x080828,0x080818,0x185888,0x180808,0x181808,0x180818,0x081808,0x381828,0x181818,0x1868A8,0x281808,0x080828,0x889898,0x081818,0x180838,0x04182C,0x0C0422,0x031A14,0x041220,0x0C0000,0x0C2418,0x000000,0x3A0F2C,0x1C0A04,0x5A3C24};
+static const int GROUND[40] = {0x120821,0x050A1E,0x160805,0x0F3661,0x0A1B08,0x1A1207,0x04130C,0x161E29,0x5C1F48,0x051E3D,0x11100B,0x3D1C2F,0x261609,0x0A1906,0x1D1008,0x08061B,0x10041C,0x204C79,0x170406,0x0D1808,0x100B12,0x030E06,0x260D2A,0x10150E,0x1D68A9,0x221608,0x0E0824,0x5C606C,0x0C0E1B,0x180A2B,0x031422,0x0D0424,0x03160F,0x05152A,0x120103,0xC8D8E0,0x0A0A0A,0x3B102C,0x1E0B03,0x3F7A2C};
 
 struct Seg { float x1, y1, x2, y2, w; bool acc; };
 
@@ -82,6 +87,26 @@ static Art art(int i) {
     case 27: L(t,-15,17,15,17,3,true); L(m,-13,-13,13,13,3); L(m,-13,13,13,-13,3); L(m,-15,8,0,-6,1,true); break;
     case 28: D(t,0,23,3); L(m,4,12,-4,1,4,true); L(m,-4,1,4,1,3,true); L(m,4,1,-4,-12,4,true); break;
     case 29: L(t,-11,18,11,18,4,true); L(t,-9,18,-9,25,3,true); L(t,9,18,9,25,3,true); L(t,0,18,0,28,4); D(t,0,29,3); L(m,-8,-13,-8,7,3,true); L(m,8,-13,8,7,3,true); L(m,-9,7,9,7,3,true); R(m,0,-3,7); break;
+    // Tidal Wave: rolling crests
+    case 30: for (float x : {-15.f,0.f}) { L(t,x,16,x+8,25,3); L(t,x+8,25,x+13,21,2,true); } for (float y : {6.f,-5.f}) { L(m,-15,y,-5,y+5,2,true); L(m,-5,y+5,5,y-2,2); L(m,5,y-2,15,y,2,true); } D(b,-6,-20,3,true); D(b,7,-23,2); break;
+    // Eon: hourglass crystal
+    case 31: R(t,0,23,5,true); L(t,-12,16,-6,20,2); L(t,12,16,6,20,2); ring(m,0,0,12,true); L(m,-6,7,6,-7,2); L(m,-6,-7,6,7,2); L(m,-6,7,6,7,2); L(m,-6,-7,6,-7,2); R(b,0,-21,4); break;
+    // Acu: sharp chevrons
+    case 32: L(t,-11,16,-6,25,3,true); L(t,-6,25,-1,16,3,true); L(t,3,16,7,22,2); L(t,7,22,11,16,2); for (float x : {-9.f,1.f}) { L(m,x,9,x+8,0,3); L(m,x+8,0,x,-9,3,true); } break;
+    // Glow: neon core
+    case 33: L(t,-15,19,15,19,1,true); D(t,0,24,3); ring(m,0,0,9,true); D(m,0,0,7); D(m,-10,10,2,true); D(m,10,-10,2,true); L(b,-15,-19,15,-19,1,true); break;
+    // Acheron: horns and an eye
+    case 34: L(t,-12,15,-13,27,4,true); L(t,12,15,13,27,4,true); L(t,0,15,0,21,3); L(m,-11,0,0,7,2); L(m,0,7,11,0,2); L(m,11,0,0,-7,2); L(m,0,-7,-11,0,2); L(m,0,-5,0,5,3,true); L(b,-5,-15,-5,-25,3,true); L(b,7,-15,7,-21,3,true); break;
+    // Christmas: snow caps, lights and a tree
+    case 35: caps(t); L(m,0,8,-7,0,3); L(m,0,8,7,0,3); L(m,0,2,-10,-8,3); L(m,0,2,10,-8,3); L(m,-10,-8,10,-8,2); L(m,0,-8,0,-13,4,true); D(m,0,11,4,true); D(b,-8,-20,5,true); D(b,8,-20,5); break;
+    // Nullscapes: broken glitch lines
+    case 36: L(t,-13,18,-3,18,2); L(t,1,21,12,21,1,true); L(m,-13,8,2,8,3); L(m,5,8,11,8,3,true); L(m,-8,1,13,1,1,true); L(m,-12,-6,-7,-6,4,true); L(m,-3,-6,9,-6,2); D(m,11,-11,3); L(b,-9,-19,4,-19,1); break;
+    // Sakura V2: five-petal blossom
+    case 37: R(t,-7,21,5,true); D(t,6,24,3,true); for (int k = 0; k < 5; k++) { float a = 1.5708f + k*1.2566f; L(m,std::cos(a)*3,std::sin(a)*3,std::cos(a)*10,std::sin(a)*10,5,true); } D(m,0,0,4); R(b,7,-21,4,true); break;
+    // Retray: stacked trays
+    case 38: L(t,-12,19,12,19,3,true); L(t,-7,24,7,24,2); for (float y : {7.f,-6.f}) { L(m,-11,y,11,y,3); L(m,-11,y,-11,y+5,2,true); L(m,11,y,11,y+5,2,true); } break;
+    // Minecraft: grass on dirt pixels
+    case 39: L(t,-15,12,15,12,6); for (float x : {-10.f,0.f,10.f}) D(t,x,7,5); for (auto p : {std::pair{-9.f,-1.f}, {4.f,2.f}, {11.f,-7.f}, {-3.f,-9.f}}) D(m,p.first,p.second,5,true); D(m,-11,-11,3,true); break;
     }
     return r;
 }
@@ -155,10 +180,12 @@ protected:
         if (!Popup::init(460.f, 300.f)) return false;
         m_pick = std::move(pick);
         this->setTitle("Choose a style");
-        for (int i = 0; i < 30; i++) {
+        for (int i = 0; i < 40; i++) {
             auto button = CCMenuItemSpriteExtra::create(makeCard(i), this, menu_selector(StylePicker::onPick));
             button->setTag(i);
-            button->setPosition({ 52.f + (i % 5) * 89.f, 248.f - (i / 5) * 43.f });
+            button->setScale(.75f);
+            button->m_baseScale = .75f;
+            button->setPosition({ 52.f + (i % 5) * 89.f, 250.f - (i / 5) * 33.f });
             m_buttonMenu->addChild(button);
         }
         return true;
@@ -285,35 +312,4 @@ class $modify(DecoEditorUI, EditorUI) {
                 drawAll({{-15,-15,15,-15,3,true},{-15,-12,15,-12,1,false}}, p);
                 drawAll(look.bot, p);
             }
-            if (!has(p, -30, 0)) drawAll({{-15,-15,-15,15,3,true},{-12,-15,-12,15,1,false}}, p);
-            if (!has(p, 30, 0)) drawAll({{15,-15,15,15,3,true},{12,-15,12,15,1,false}}, p);
-        }
-        for (auto const& o : others) this->decorate(o, mainCh, accCh);
-        this->updateButtons();
-    }
-
-    void onAutoDeco(CCObject*) {
-        auto selected = this->getSelectedObjects();
-        if (!selected || selected->count() == 0) {
-            FLAlertLayer::create("Auto Deco", "Select some blocks first.", "OK")->show();
-            return;
-        }
-        std::vector<CCPoint> positions;
-        std::vector<Ref<GameObject>> blocks, others;
-        for (auto object : CCArrayExt<GameObject*>(selected)) {
-            int kind = kindOf(object);
-            if (kind == 0) {
-                positions.push_back(object->getPosition());
-                blocks.push_back(object);
-            } else {
-                others.push_back(object);
-            }
-        }
-        StylePicker::create([this, positions, blocks, others](int i) {
-            this->applyStyle(i, positions, others);
-            // Hide only solid shapes; spikes, portals, orbs and pads stay visible
-            for (auto const& block : blocks) block->m_isHide = true;
-            for (auto const& o : others) if (kindOf(o) == 2) o->m_isHide = true;
-        })->show();
-    }
-};
+            if (!has(p, -30, 0)) drawAll({{-15,-15,-15,15,3,true},{-12,-15,-12,1
